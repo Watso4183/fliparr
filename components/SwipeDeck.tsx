@@ -22,6 +22,7 @@ import type {
   MediaType,
   RatingFilter,
   SwipeDirection,
+  YearFilter,
 } from "@/lib/types";
 
 /**
@@ -81,6 +82,7 @@ export default function SwipeDeck() {
   const [notice, setNotice] = useState("");
   const [genres, setGenres] = useState<string[]>([]);
   const [rating, setRating] = useState<RatingFilter>({ source: "any", min: 0 });
+  const [year, setYear] = useState<YearFilter>({ min: null, max: null });
   const [genreOpen, setGenreOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [trailer, setTrailer] = useState<DiscoverMovie | null>(null);
@@ -102,7 +104,8 @@ export default function SwipeDeck() {
       deck.filter(
         (m) =>
           (genres.length === 0 || m.genres.some((g) => genres.includes(g))) &&
-          passesRating(m, rating),
+          passesRating(m, rating) &&
+          passesYear(m, year),
       ),
     [deck, genres, rating],
   );
@@ -262,7 +265,7 @@ export default function SwipeDeck() {
   // A new content mode or filter deserves a fresh search budget.
   useEffect(() => {
     refillTries.current = 0;
-  }, [genres, rating, content]);
+  }, [genres, rating, year, content]);
 
   useEffect(() => {
     if (
@@ -304,11 +307,12 @@ export default function SwipeDeck() {
   const vocab = top ? actionCopy(top.source, top.mediaType) : null;
   const topColor = top ? typeColor(top.mediaType, colors.movie, colors.tv) : null;
   const canUndo = CONTENT_TYPES[content].some((t) => undoDepth[t] > 0);
-  const filtered = genres.length > 0 || rating.source !== "any";
+  const filtered = genres.length > 0 || rating.source !== "any" || year.min !== null || year.max !== null;
 
   const clearFilters = () => {
     setGenres([]);
     setRating({ source: "any", min: 0 });
+    setYear({ min: null, max: null });
   };
 
   /** Movies / TV / Both switch. Resets the deck and filters since the mix changes. */
@@ -552,6 +556,8 @@ export default function SwipeDeck() {
         onChange={setGenres}
         rating={rating}
         onRatingChange={setRating}
+        year={year}
+        onYearChange={setYear}
       />
 
       <TrailerSheet movie={trailer} onClose={() => setTrailer(null)} />
