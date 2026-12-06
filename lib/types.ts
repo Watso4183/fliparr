@@ -191,3 +191,9 @@ export interface RatingFilter {
   source: "any" | "imdb" | "rottenTomatoes" | "metacritic" | "tmdb";
   min: number;
 }
+
+/** An inclusive release-year gate applied client-side. `null` bounds mean open-ended. */
+export interface YearFilter {
+  min: number | null;
+  max: number | null;
+}
